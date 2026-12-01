@@ -1,0 +1,350 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>KM-Wächter — Post-Fix Memo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1f2328;
+    background: #ffffff;
+    padding: 48px 24px 64px;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .memo-header {
+    border-bottom: 2px solid #1f2328;
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+  }
+
+  .memo-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 12px;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 2px 12px;
+    color: #57606a;
+    font-size: 13px;
+  }
+
+  .meta-grid .label { font-weight: 600; color: #1f2328; }
+
+  /* Bug cards */
+  .bug-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .bug-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #f7f8fa;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .bug-number {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #57606a;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .bug-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2328;
+  }
+
+  .bug-body {
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #57606a;
+    margin-bottom: 4px;
+  }
+
+  .section-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #1f2328;
+  }
+
+  /* Inline code */
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+
+  /* Severity pills */
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: 3px;
+    padding: 2px 7px;
+    vertical-align: middle;
+  }
+  .pill-critical { background: #fde8e8; color: #b91c1c; }
+  .pill-high     { background: #fff3cd; color: #92400e; }
+  .pill-medium   { background: #e8f4fd; color: #1d4ed8; }
+
+  /* AI catch box */
+  .ai-catch {
+    background: #f7f8fa;
+    border-left: 3px solid #3b82d4;
+    padding: 10px 14px;
+    border-radius: 0 3px 3px 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* Divider between sub-sections */
+  .divider {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid #e5e7eb;
+    margin-top: 48px;
+    padding-top: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: #57606a;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="memo-header">
+    <h1>KM-Wächter — Post-Fix Bug Report</h1>
+    <div class="meta-grid">
+      <span class="label">To</span>     <span>Fleet Ops team lead</span>
+      <span class="label">From</span>   <span>Engineering</span>
+      <span class="label">Date</span>   <span>1 December 2026</span>
+      <span class="label">Re</span>     <span>Four bugs found and fixed in the nightly service-decision service</span>
+    </div>
+  </div>
+
+  
+  <div class="bug-card">
+    <div class="bug-header">
+      <span class="bug-number">Bug 1 of 4</span>
+      <span class="bug-title">Wear meter always read zero — nearly-due cars were invisible</span>
+      <span class="pill pill-critical">Critical</span>
+    </div>
+    <div class="bug-body">
+      <div>
+        <div class="section-label">What broke</div>
+        <div class="section-text">
+          The formula that calculates how worn a car's service window is used integer division,
+          so a car at 14,900 km of a 15,000 km window reported <strong>0% wear</strong> instead
+          of 99.3% — and was never flagged for service.
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">Why it was dangerous</div>
+        <div class="section-text">
+          Every car that was 1–99% through its service window was invisible to the system.
+          Only cars that had crossed an exact multiple of 15,000 km would ever be flagged.
+          In a fleet of 6,000 cars, this means hundreds of vehicles driving past their
+          service date every night with no alert — engine damage, warranty voids, and
+          potential roadside failures with passengers on board.
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">What we changed</div>
+        <div class="section-text">
+          Changed <code>km_since_service // interval</code> to
+          <code>(km_since_service / interval) * 100</code>. One character.
+          Proof: <code>wear_percent(14900, 15000)</code> now returns <code>99.33</code>.
+          The acceptance script confirms: <em>"a car at 14,900 of 15,000 km reports 99.3% — PASS."</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="bug-card">
+    <div class="bug-header">
+      <span class="bug-number">Bug 2 of 4</span>
+      <span class="bug-title">Cars with no service history were falsely booked for service</span>
+      <span class="pill pill-high">High</span>
+    </div>
+    <div class="bug-body">
+      <div>
+        <div class="section-label">What broke</div>
+        <div class="section-text">
+          When a car had no recorded last-service reading, the code silently treated it as
+          though it was last serviced at 0 km — then calculated wear from 0 to the current
+          odometer, often triggering a false service flag.
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">Why it was dangerous</div>
+        <div class="section-text">
+          New fleet additions, recently transferred vehicles, or cars with a data import gap
+          would immediately appear on the nightly "book for service" list. Workshop slots
+          would be wasted on cars that didn't need service, while genuinely worn cars waited.
+          At scale, this could make the entire flagging list untrustworthy.
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">What we changed</div>
+        <div class="section-text">
+          If <code>last_service_km</code> is absent, the function now returns <code>False</code>
+          immediately — no reading means no flag. The car is surfaced separately for a manual
+          data check, not auto-booked. Proof: the test
+          <code>test_missing_reading_is_not_treated_as_zero</code> passes, and the
+          acceptance script confirms the car with odometer 92,000 and no reading is not flagged.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="bug-card">
+    <div class="bug-header">
+      <span class="bug-number">Bug 3 of 4</span>
+      <span class="bug-title">The nightly report crashed on any car with no service reading</span>
+      <span class="pill pill-critical">Critical</span>
+    </div>
+    <div class="bug-body">
+      <div>
+        <div class="section-label">What broke</div>
+        <div class="section-text">
+          The report generator accessed <code>car["last_service_km"]</code> directly with no
+          guard. Any car missing that field threw a <code>KeyError</code> and crashed the
+          entire nightly run — meaning no report was printed at all, and the average wear
+          calculation was wrong (integer division, same root cause as Bug 1).
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">Why it was dangerous</div>
+        <div class="section-text">
+          A single bad data row silently killed the nightly report. The operations team would
+          wake up to no report, with no obvious reason why — and no service decisions for the
+          entire fleet until someone diagnosed and re-ran it manually.
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">What we changed</div>
+        <div class="section-text">
+          Added a guard in <code>car_wear()</code>: if <code>last_service_km</code> is absent,
+          return <code>0.0</code> (excluded from the average, not a crash). Fixed the average
+          to use float division. Proof: <code>fleet_summary</code> now returns
+          <code>average_wear: 59.67</code> for the two-car test case (was 0 before), and the
+          missing-reading test passes without raising any exception.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="bug-card">
+    <div class="bug-header">
+      <span class="bug-number">Bug 4 of 4</span>
+      <span class="bug-title">The UK mileage figure was 2.6× too high</span>
+      <span class="pill pill-medium">Medium</span>
+    </div>
+    <div class="bug-body">
+      <div>
+        <div class="section-label">What broke</div>
+        <div class="section-text">
+          The conversion constant <code>MILES_PER_KM</code> was set to <code>1.609</code> —
+          which is actually <em>km per mile</em>, the inverse. 100 km was reported as
+          160.9 miles instead of 62.1 miles.
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">Why it was dangerous</div>
+        <div class="section-text">
+          The UK partner garage has been receiving fleet distance figures 2.6× too large
+          since at least 2015. Any mileage-based billing, insurance reporting, or lease
+          reconciliation using those figures would be systematically wrong. This is a
+          financial and contractual liability.
+        </div>
+      </div>
+      <hr class="divider" />
+      <div>
+        <div class="section-label">What we changed</div>
+        <div class="section-text">
+          Changed <code>MILES_PER_KM = 1.609</code> to <code>MILES_PER_KM = 0.6214</code>.
+          Proof: <code>km_to_miles(100)</code> now returns <code>62.1</code>.
+          Acceptance check: <em>"100 km reads as 62.1 miles — PASS."</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div>
+    <div class="section-label" style="margin-bottom:8px">What the AI got wrong that I caught</div>
+    <div class="ai-catch">
+      <p style="margin-bottom:10px">
+        <strong>The km-to-miles direction.</strong> The agent flagged the constant as wrong and
+        proposed <code>0.6214</code> without explaining <em>why</em> <code>1.609</code> was
+        wrong — it just said "the value is incorrect." I didn't accept that. I verified the
+        direction myself: 1 km is shorter than 1 mile, so the multiplier must be less than 1.
+        A quick sanity check (London–Paris is ~340 km / ~211 miles → 211/340 ≈ 0.62) confirmed
+        the fix before I let it land. If I had just trusted the agent's confidence rather than
+        its reasoning, I would have had no basis to defend the change to the UK garage.
+      </p>
+      <p>
+        <strong>The missing-reading fallback.</strong> The agent's first instinct was to default
+        <code>last_service_km</code> to the current odometer value ("assume it was just
+        serviced"). That would have silenced the false flag but introduced a different lie —
+        treating an unknown car as freshly serviced. I rejected that and pushed for the correct
+        behaviour: no data means no flag, and the car goes into a separate manual review queue.
+        The fix we shipped reflects that, not the agent's first draft.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">Made with IBM Bob</div>
+</div>
+</body>
+</html>
